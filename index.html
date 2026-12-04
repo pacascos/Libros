@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mesa de novedades</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%2222%22%20height%3D%2228%22%20rx%3D%222.5%22%20fill%3D%22%2317140f%22/%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%223%22%20height%3D%2228%22%20rx%3D%221.5%22%20fill%3D%22%233a352d%22/%3E%3Crect%20x%3D%2211%22%20y%3D%227%22%20width%3D%2212%22%20height%3D%222.2%22%20rx%3D%221%22%20fill%3D%22%23f6f4ef%22/%3E%3Crect%20x%3D%2211%22%20y%3D%2211%22%20width%3D%228%22%20height%3D%222.2%22%20rx%3D%221%22%20fill%3D%22%23f6f4ef%22%20opacity%3D%22.6%22/%3E%3Crect%20x%3D%225%22%20y%3D%2218%22%20width%3D%2222%22%20height%3D%227%22%20fill%3D%22%23d8361f%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17140f">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Libros">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -27,6 +31,9 @@ h1 i{color:var(--faja)}
 .kicker{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
 h2.sec{font:400 clamp(28px,3.4vw,38px)/1.08 "Instrument Serif",serif;margin:0}
 
+.inst{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
+.inst[hidden]{display:none}
+.insth{font-size:14px;color:var(--mute);max-width:52ch}
 /* Índice de antojos */
 .idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px;margin-top:18px;border-top:1px solid var(--ink)}
 @media(max-width:980px){.idx{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -235,6 +242,7 @@ footer p{margin:0 0 8px;max-width:60ch}
 <h1>Mesa de <i>novedades</i></h1>
 <p class="lede">Novedades y clásicos recomendados por la crítica y los lectores. Empieza por lo que te apetece, afina con los filtros y marca lo que ya has leído o quieres leer: se guarda en este navegador.</p>
 <div class="stats" id="stats">Cargando la mesa…</div>
+<div class="inst" id="inst" hidden><button class="btn" id="instb" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Instalar como app</button><span id="insth" class="insth" role="status"></span></div>
 </div></header>
 
 <section class="band" style="padding-top:8px;padding-bottom:12px"><div class="wrap">
@@ -570,6 +578,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#pn').classLi
 window.addEventListener('hashchange',goHash);
 window.addEventListener('storage',e=>{if(e.key==='mesa:lib'){LIB=store.get('lib')||{};refreshAll()}});
 
+/* Instalar como app: solo en la web publicada por https (no en archivo local ni dentro de otra página) */
+{
+  const web=location.protocol==='https:'&&window.top===window.self,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let ask=null;
+  if(web&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(web&&!alone){
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('#inst').hidden=false});
+    addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('App instalada')});
+    if(ios)$('#inst').hidden=false;
+    $('#instb').addEventListener('click',()=>{
+      if(ask){ask.prompt();ask.userChoice.then(()=>{ask=null;$('#inst').hidden=true})}
+      else $('#insth').textContent=ios?'En el iPhone o iPad: toca el botón Compartir de Safari y elige «Añadir a pantalla de inicio».':'Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio».';
+    });
+  }
+}
 const start=d=>{DATA=d;setup();drawMoods();render();goHash();
   const op=store.get('open')||{},mg=mood&&(MOODS.find(m=>m.id===mood)||{}).g;
   document.querySelectorAll('.selx').forEach(el=>{const k=el.dataset.k;el.open=!!op[k]||(mood&&k==='g'+(mg||0));el.addEventListener('toggle',()=>{const o=store.get('open')||{};o[k]=el.open;store.set('open',o)})})};
