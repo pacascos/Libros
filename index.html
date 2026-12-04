@@ -73,7 +73,7 @@ h2.sec{font:400 clamp(28px,3.4vw,38px)/1.08 "Instrument Serif",serif;margin:0}
 @media(max-width:960px){
  .fbtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
  .side{display:none}
- .side.on{display:block;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:16px max(5vw,16px) 90px}
+ .side.on{display:block;position:fixed;inset:0;align-self:auto;justify-self:auto;width:100%;height:100%;max-height:100dvh;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px max(5vw,16px) 96px}
  .sidefoot{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px);background:var(--bg);border-top:1px solid var(--line);display:flex;gap:10px;z-index:31}
 }
 @media(min-width:961px){.sidehead,.sidefoot{display:none!important}}
